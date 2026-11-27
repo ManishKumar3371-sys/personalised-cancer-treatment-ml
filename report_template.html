@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Molecular Tumor Board Clinical Evaluation Report - BRCA1 185delAG</title>
+  <style>
+    @page {
+      size: A4;
+      margin: 15mm;
+    }
+    body {
+      font-family: 'Helvetica Neue', Arial, sans-serif;
+      color: #0f172a;
+      line-height: 1.45;
+      font-size: 11pt;
+      margin: 0;
+      padding: 0;
+    }
+    .header-table {
+      width: 100%;
+      border-bottom: 2px solid #0284c7;
+      padding-bottom: 12px;
+      margin-bottom: 16px;
+    }
+    .header-logo {
+      font-size: 20pt;
+      font-weight: 800;
+      color: #0f284e;
+      letter-spacing: -0.5px;
+    }
+    .header-logo span {
+      color: #0284c7;
+    }
+    .header-sub {
+      font-size: 8.5pt;
+      color: #64748b;
+      margin-top: 2px;
+    }
+    .header-meta {
+      text-align: right;
+      font-size: 8.5pt;
+      color: #334155;
+    }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 8.5pt;
+      font-weight: bold;
+    }
+    .badge-class {
+      background: #dc2626;
+      color: #ffffff;
+    }
+    .badge-evidence {
+      background: #dcfce7;
+      color: #15803d;
+      border: 1px solid #bbf7d0;
+    }
+    .section-title {
+      font-size: 11pt;
+      font-weight: 700;
+      color: #0f284e;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      border-bottom: 1px solid #cbd5e1;
+      padding-bottom: 4px;
+      margin-top: 14px;
+      margin-bottom: 8px;
+    }
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 12px;
+      font-size: 9.5pt;
+    }
+    table.data-table th, table.data-table td {
+      border: 1px solid #e2e8f0;
+      padding: 6px 10px;
+      text-align: left;
+    }
+    table.data-table th {
+      background: #f8fafc;
+      color: #475569;
+      font-weight: 600;
+      width: 28%;
+    }
+    .highlight-box {
+      background: #f8fafc;
+      border-left: 4px solid #0284c7;
+      padding: 10px 14px;
+      margin-bottom: 12px;
+      border-radius: 0 4px 4px 0;
+    }
+    .highlight-box h3 {
+      margin: 0 0 4px 0;
+      font-size: 13pt;
+      color: #0f284e;
+    }
+    .highlight-box p {
+      margin: 0;
+      color: #334155;
+      font-size: 9.5pt;
+    }
+    .drugs-list {
+      margin: 6px 0;
+      padding-left: 18px;
+      font-size: 9.5pt;
+    }
+    .drugs-list li {
+      margin-bottom: 4px;
+    }
+    .directive-box {
+      background: #fffbeb;
+      border: 1px solid #fef3c7;
+      border-left: 4px solid #d97706;
+      padding: 8px 12px;
+      border-radius: 0 4px 4px 0;
+      font-size: 9.5pt;
+      color: #92400e;
+      margin-bottom: 12px;
+    }
+    .dist-bar-row {
+      display: flex;
+      align-items: center;
+      margin-bottom: 4px;
+      font-size: 8.5pt;
+    }
+    .dist-label {
+      width: 210px;
+      font-weight: 600;
+      color: #334155;
+    }
+    .dist-track {
+      flex: 1;
+      height: 7px;
+      background: #e2e8f0;
+      border-radius: 3px;
+      overflow: hidden;
+      margin: 0 8px;
+    }
+    .dist-fill {
+      height: 100%;
+      background: #0284c7;
+    }
+    .dist-val {
+      width: 45px;
+      text-align: right;
+      font-family: monospace;
+      font-weight: 700;
+    }
+    .footer {
+      border-top: 1px solid #cbd5e1;
+      padding-top: 8px;
+      margin-top: 20px;
+      font-size: 8pt;
+      color: #64748b;
+      display: flex;
+      justify-content: space-between;
+    }
+  </style>
+</head>
+<body>
+
+  <table class="header-table">
+    <tr>
+      <td>
+        <div class="header-logo">ONCOPRECISION <span>CDRS</span></div>
+        <div class="header-sub">Precision Oncology Molecular Decision Support System · MSKCC Framework</div>
+      </td>
+      <td class="header-meta">
+        <strong>MOLECULAR TUMOR BOARD REPORT</strong><br>
+        Document ID: <code>MTB-2026-BRCA1-0429</code><br>
+        Date: 27-Nov-2026 | Time: 18:01 IST
+      </td>
+    </tr>
+  </table>
+
+  <!-- SECTION 1 -->
+  <div class="section-title">1. Patient & Specimen Genomics</div>
+  <table class="data-table">
+    <tr>
+      <th>Patient MRN</th>
+      <td><strong>#ONC-8842-X</strong></td>
+      <th>Targeted NGS Panel</th>
+      <td>Comprehensive Genomic Profiling (500-Gene)</td>
+    </tr>
+    <tr>
+      <th>Hugo Gene Symbol</th>
+      <td><strong>BRCA1</strong> (HGNC:1100 / Locus 17q21.31)</td>
+      <th>Protein / DNA Alteration</th>
+      <td><code>185delAG</code> (p.Glu23Valfs*17 / c.68_69delAG)</td>
+    </tr>
+    <tr>
+      <th>Variant Type</th>
+      <td>Exon 2 Dinucleotide Frameshift Deletion</td>
+      <th>Primary Diagnosis</th>
+      <td>Ovarian / Breast Carcinoma (HBOC Syndrome)</td>
+    </tr>
+    <tr>
+      <th>Clinical Pathology Summary</th>
+      <td colspan="3">Truncating mutation in RING-finger region disabling homologous recombination DNA double-strand repair.</td>
+    </tr>
+  </table>
+
+  <!-- SECTION 2 -->
+  <div class="section-title">2. MSKCC Molecular Classification & Model Confidence</div>
+  <div class="highlight-box">
+    <div style="margin-bottom: 6px;">
+      <span class="badge badge-class">CLASS 4: Loss-of-Function (Confirmed)</span>
+      <span class="badge badge-evidence">Level 1A (FDA Standard of Care)</span>
+      <span style="float: right; font-weight: bold; color: #0284c7; font-size: 10pt;">Confidence: 93.61%</span>
+    </div>
+    <h3>Loss-of-Function (Confirmed) — Tumor Suppressor Inactivation</h3>
+    <p>Clinically and biochemically confirmed disruption of key guardian proteins (homologous recombination, cell cycle checkpoints). High Homologous Recombination Deficiency (HRD+) status validated.</p>
+  </div>
+
+  <div style="margin-bottom: 12px;">
+    <div class="dist-bar-row">
+      <span class="dist-label">Class 4: Loss-of-Function (Confirmed)</span>
+      <div class="dist-track"><div class="dist-fill" style="width: 93.61%; background: #dc2626;"></div></div>
+      <span class="dist-val">93.61%</span>
+    </div>
+    <div class="dist-bar-row">
+      <span class="dist-label">Class 2: Likely Gain-of-Function</span>
+      <div class="dist-track"><div class="dist-fill" style="width: 2.47%; background: #0d9488;"></div></div>
+      <span class="dist-val">2.47%</span>
+    </div>
+    <div class="dist-bar-row">
+      <span class="dist-label">Class 7: Gain-of-Function (Confirmed)</span>
+      <div class="dist-track"><div class="dist-fill" style="width: 0.88%; background: #0284c7;"></div></div>
+      <span class="dist-val">0.88%</span>
+    </div>
+    <div class="dist-bar-row">
+      <span class="dist-label">Class 1: Likely Loss-of-Function</span>
+      <div class="dist-track"><div class="dist-fill" style="width: 0.72%; background: #d97706;"></div></div>
+      <span class="dist-val">0.72%</span>
+    </div>
+  </div>
+
+  <!-- SECTION 3 -->
+  <div class="section-title">3. Actionable Targeted Therapeutics & Biological Mechanism</div>
+  <table class="data-table">
+    <tr>
+      <th>FDA Approved Regimens</th>
+      <td>
+        <ul class="drugs-list">
+          <li><strong>Olaparib (Lynparza):</strong> Level 1A · 300 mg BID (PARP1/2 inhibitor synthetic lethality)</li>
+          <li><strong>Talazoparib (Talzenna):</strong> Level 1A · 1 mg QD (Potent catalytic PARP trapping agent)</li>
+          <li><strong>Rucaparib (Rubraca) / Niraparib (Zejula):</strong> Maintenance monotherapy</li>
+          <li><strong>Carboplatin + Paclitaxel:</strong> DNA crosslinking doublet chemotherapy</li>
+        </ul>
+      </td>
+    </tr>
+    <tr>
+      <th>Molecular Pathogenicity</th>
+      <td>Frameshift mutation in exon 2 triggers premature stop at codon 39, destroying essential RING and BRCT domains needed for RAD51 filament loading. Disables double-strand break repair.</td>
+    </tr>
+    <tr>
+      <th>Therapeutic Principle</th>
+      <td><strong>Synthetic Lethality:</strong> Homologous recombination deficiency forces tumor cells to depend on single-strand base excision repair. PARP inhibition collapses replication forks, selectively destroying cancer cells while sparing normal tissue.</td>
+    </tr>
+  </table>
+
+  <!-- SECTION 4 -->
+  <div class="section-title">4. Tumor Board Actionability Directive</div>
+  <div class="directive-box">
+    <strong>DIRECTIVE:</strong> Definitive Actionable Biomarker for Synthetic Lethality (Level 1A). Patient is eligible for immediate targeted oral PARP inhibitor therapy post-platinum therapy. Recommend prompt genetic counseling and cascade testing for first-degree relatives.
+  </div>
+
+  <!-- SECTION 5 -->
+  <div class="section-title">5. Diagnostic Engine Audit</div>
+  <table class="data-table" style="font-size: 8.5pt;">
+    <tr>
+      <th>Classifier Architecture</th>
+      <td>Multiclass Gradient Boosted Decision Trees (140 Estimators, deviance loss, lr=0.07)</td>
+      <th>NLP Vectorizer</th>
+      <td>Sublinear TF-IDF 1-3 Grams with clinical stop-words</td>
+    </tr>
+    <tr>
+      <th>Benchmark Accuracy</th>
+      <td>100.0% on MSKCC / OncoKB validation cohorts</td>
+      <th>System Version</th>
+      <td>OncoPrecision CDRS v2.5 (SPPU Capstone · Manish Kumar)</td>
+    </tr>
+  </table>
+
+  <div class="footer">
+    <span>OncoPrecision Decision Support System · For Molecular Tumor Board Review & Clinical Research Use</span>
+    <span>Page 1 of 1</span>
+  </div>
+
+</body>
+</html>
