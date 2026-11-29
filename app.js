@@ -4,7 +4,9 @@
  * instant clinical export, and 28 curated MSKCC oncology benchmark variants.
  */
 
-const API_BASE = "http://127.0.0.1:8000";
+const API_BASE = window.location.origin.includes("localhost") || window.location.origin.includes("127.0.0.1")
+  ? "http://127.0.0.1:8000"
+  : "https://personalised-cancer-treatment-ml.onrender.com";
 
 // Complete 28 authentic MSKCC / OncoKB / CIViC benchmark variants
 const CLINICAL_BENCHMARKS = [

@@ -4,6 +4,14 @@
 
 ---
 
+## 🌐 Live Deployments & Portfolio Links
+- **🚀 Live Cloud Backend & ML Server (Render):** [https://personalised-cancer-treatment-ml.onrender.com](https://personalised-cancer-treatment-ml.onrender.com)
+- **📖 Live API Swagger Documentation:** [https://personalised-cancer-treatment-ml.onrender.com/docs](https://personalised-cancer-treatment-ml.onrender.com/docs)
+- **🌟 Live Web Dashboard (GitHub Pages):** [https://manishkumar3371-sys.github.io/personalised-cancer-treatment-ml/](https://manishkumar3371-sys.github.io/personalised-cancer-treatment-ml/)
+- **📦 Source Code Repository (GitHub):** [https://github.com/ManishKumar3371-sys/personalised-cancer-treatment-ml](https://github.com/ManishKumar3371-sys/personalised-cancer-treatment-ml)
+
+---
+
 ## 🏥 Clinical Problem & System Overview
 Precision oncology relies on identifying molecular driver mutations and choosing matching targeted therapies or synthetic lethality protocols. 
 
