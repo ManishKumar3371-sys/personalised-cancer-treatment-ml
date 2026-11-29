@@ -3,330 +3,398 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>OncoPrecision CDRS | Molecular Tumor Board Decision Support</title>
+  <title>OncoPrecision CDRS | Molecular Tumor Board Workstation</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <!-- TOP CLINICAL WORKSTATION BAR -->
-  <header class="hospital-header">
-    <div class="header-left">
-      <div class="hospital-logo">
-        <span class="logo-mark">+</span>
+  <!-- TOP CLINICAL TELEMETRY BAR -->
+  <header class="clinical-topbar">
+    <div class="topbar-brand">
+      <div class="brand-emblem" aria-hidden="true">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <path d="M6 3v18M18 3v18M6 7h12M6 12h12M6 17h12"/>
+        </svg>
       </div>
-      <div class="system-titles">
-        <div class="system-name">
-          <strong>ONCOPRECISION</strong>
-          <span class="version-tag">CDRS v2.5 Mobile</span>
+      <div class="brand-copy">
+        <div class="brand-title-row">
+          <span class="brand-name">ONCOPRECISION</span>
+          <span class="brand-tag">CDRS · MSKCC</span>
         </div>
-        <div class="sub-agency">Precision Oncology Molecular Decision Support System · MSKCC Framework</div>
+        <div class="brand-subtitle">Molecular Tumor Board &amp; Genomic Decision Support</div>
       </div>
     </div>
 
-    <!-- Patient Banner (Adapts on mobile) -->
-    <div class="patient-banner" id="patientBanner">
-      <div class="patient-stat mrn-stat">
-        <span class="p-label">PATIENT MRN</span>
-        <span class="p-val" id="patientMrn">#ONC-8842-X</span>
+    <div class="telemetry-strip">
+      <div class="telemetry-cell">
+        <span class="t-label">SPECIMEN MRN</span>
+        <span class="t-value mono" id="patientMrn">#ONC-8842-X</span>
       </div>
-      <div class="patient-stat hide-on-mobile">
-        <span class="p-label">PANEL</span>
-        <span class="p-val">Targeted NGS 500-Gene</span>
+      <div class="telemetry-cell hide-mobile">
+        <span class="t-label">ASSAY PANEL</span>
+        <span class="t-value mono">MSK-IMPACT 500</span>
       </div>
-      <div class="patient-stat hide-on-mobile">
-        <span class="p-label">DATE / TIME</span>
-        <span class="p-val" id="clockVal">2026-11-27 16:30</span>
+      <div class="telemetry-cell hide-mobile">
+        <span class="t-label">LOCAL TIME</span>
+        <span class="t-value mono" id="clockVal">--:--:--</span>
       </div>
-      <div class="patient-stat">
-        <span class="p-label">PIPELINE</span>
-        <span class="status-pill active" id="pipelineStatus"><span class="dot"></span> ONLINE</span>
+      <div class="telemetry-cell">
+        <span class="t-label">ML SERVER</span>
+        <span class="server-pill connecting" id="serverStatusPill" title="Live FastAPI Backend Connection">
+          <span class="status-dot"></span>
+          <span id="serverStatusText">CONNECTING...</span>
+        </span>
       </div>
     </div>
   </header>
 
-  <!-- SECONDARY WORKSTATION NAVIGATION & MOBILE TABS -->
-  <nav class="sub-nav">
-    <div class="nav-tabs" id="navTabs">
-      <button class="nav-tab active" onclick="switchTab('evaluation')">
-        <span class="tab-icon">🧬</span> <span class="tab-text">Evaluation</span>
+  <!-- WORKSTATION NAVIGATION RAIL -->
+  <nav class="workstation-nav">
+    <div class="nav-tab-group" role="tablist">
+      <button class="ws-tab active" data-tab="evaluation" onclick="switchTab('evaluation')">
+        <span class="ws-tab-num">01</span>
+        <span>Variant Workbench</span>
       </button>
-      <button class="nav-tab" onclick="switchTab('cohorts')">
-        <span class="tab-icon">📚</span> <span class="tab-text">Cohort Library</span>
+      <button class="ws-tab" data-tab="cohorts" onclick="switchTab('cohorts')">
+        <span class="ws-tab-num">02</span>
+        <span>MSKCC Cohort Library</span>
+        <span class="ws-count mono" id="cohortCountBadge">--</span>
       </button>
-      <button class="nav-tab" onclick="switchTab('audit')">
-        <span class="tab-icon">📈</span> <span class="tab-text">Model Audit</span>
+      <button class="ws-tab" data-tab="audit" onclick="switchTab('audit')">
+        <span class="ws-tab-num">03</span>
+        <span>Live Model Audit</span>
       </button>
     </div>
-    <div class="action-tools">
-      <button class="btn-tool" onclick="downloadClinicalReport()">
-        <span>📄</span> <span class="tool-text">Export Report</span>
+
+    <div class="nav-actions">
+      <button class="action-btn" onclick="pingLiveServer(true)" title="Re-check Live ML Server">
+        <span>↻</span> <span class="action-label">Sync Server</span>
       </button>
-      <button class="btn-tool" onclick="resetForm()">
-        <span>↺</span> <span class="tool-text">Clear</span>
+      <button class="action-btn action-btn-primary" onclick="downloadClinicalReport()">
+        <span>📄</span> <span class="action-label">Export Report</span>
+      </button>
+      <button class="action-btn" onclick="resetForm()">
+        <span>✕</span> <span class="action-label">Clear</span>
       </button>
     </div>
   </nav>
 
-  <!-- MAIN APP CONTAINER -->
-  <main class="main-layout">
+  <!-- MAIN WORKSPACE -->
+  <main class="workspace-shell">
 
     <!-- VIEW 1: VARIANT EVALUATION WORKBENCH -->
-    <div id="evaluationView" class="view-section active">
-      <div class="workbench-grid">
-        
-        <!-- COLUMN 1: MOLECULAR CASE SPECIMEN FORM -->
-        <div class="card workbench-card">
-          <div class="card-header">
-            <h3>1. Specimen & Genomic Alteration</h3>
-            <span class="card-badge">NGS INPUT</span>
-          </div>
+    <section id="evaluationView" class="view-panel active">
+      <div class="workbench-split">
 
-          <!-- Quick Curated Clinical Cases (Horizontal scroll on mobile) -->
-          <div class="sample-selection-area">
-            <div class="preset-header-row">
-              <label class="field-label">Pre-Populate Verified Clinical Cases:</label>
-              <span class="swipe-hint">← Swipe to see more →</span>
-            </div>
-            <div class="case-chips-scroll">
-              <button type="button" class="case-chip active" onclick="selectCase('BRAF', 'V600E', 'Cutaneous Melanoma', 'Exon 15 V600E activating mutation detected. Sustained phospho-ERK activation confirms active MAPK driver status.')">
-                <strong>BRAF</strong> V600E <span class="case-cancer">Melanoma</span>
-              </button>
-              <button type="button" class="case-chip" onclick="selectCase('EGFR', 'L858R', 'Non-Small Cell Lung Cancer', 'Exon 21 point mutation in kinase domain. High sensitivity to third-generation covalent EGFR TKIs.')">
-                <strong>EGFR</strong> L858R <span class="case-cancer">NSCLC</span>
-              </button>
-              <button type="button" class="case-chip" onclick="selectCase('BRCA1', '185delAG', 'Ovarian / Breast Carcinoma', 'Truncating mutation in RING-finger region disabling homologous recombination DNA double-strand repair.')">
-                <strong>BRCA1</strong> 185delAG <span class="case-cancer">Ovarian/HBOC</span>
-              </button>
-              <button type="button" class="case-chip" onclick="selectCase('TP53', 'R175H', 'High-Grade Serous Ovarian', 'Structural zinc-binding mutant destabilizing DNA contact loops. Dominant negative p53 inactivation.')">
-                <strong>TP53</strong> R175H <span class="case-cancer">High-Grade</span>
-              </button>
-              <button type="button" class="case-chip" onclick="selectCase('IDH1', 'R132H', 'Grade 3 Astrocytoma', 'Active catalytic cleft alteration producing high oncometabolite 2-hydroxyglutarate (2-HG) accumulation.')">
-                <strong>IDH1</strong> R132H <span class="case-cancer">Glioma/AML</span>
-              </button>
-              <button type="button" class="case-chip" onclick="selectCase('KRAS', 'G12C', 'Lung Adenocarcinoma', 'Exon 2 codon 12 mutation impairing GTP hydrolysis, locking KRAS in active oncogenic conformation.')">
-                <strong>KRAS</strong> G12C <span class="case-cancer">NSCLC</span>
-              </button>
-            </div>
-          </div>
-
-          <!-- VCF / Specimen File Upload Dropzone -->
-          <div class="vcf-dropzone" id="vcfDropzone" onclick="document.getElementById('vcfInput').click()">
-            <input type="file" id="vcfInput" accept=".vcf,.txt,.tsv,.csv,.json" style="display:none" onchange="handleFileUpload(event)">
-            <span class="vcf-icon">📁</span>
-            <div class="vcf-text">
-              <strong>Upload NGS Report or VCF File</strong>
-              <span>Click or tap to auto-extract Gene, Variant & Pathology text</span>
-            </div>
-          </div>
-
-          <form id="evaluationForm" onsubmit="handleEvaluationSubmit(event)">
-            <div class="form-grid-2">
-              <div class="form-field">
-                <label for="geneSymbol">Hugo Gene Symbol <span class="req">*</span></label>
-                <input type="text" id="geneSymbol" required placeholder="e.g. BRAF, EGFR, BRCA1" value="BRAF" autocomplete="off" autocapitalize="characters">
-                <span class="field-hint">Official HGNC nomenclature</span>
+        <!-- LEFT COLUMN: SPECIMEN INPUT & HISTORY -->
+        <aside class="specimen-rail">
+          <div class="clinical-card">
+            <div class="card-head">
+              <div>
+                <span class="eyebrow">STEP 01 · NGS INPUT</span>
+                <h2>Specimen &amp; Variant Profile</h2>
               </div>
-              <div class="form-field">
-                <label for="variantSyntax">Protein Alteration / Mutation <span class="req">*</span></label>
-                <input type="text" id="variantSyntax" required placeholder="e.g. V600E, L858R, Amplification" value="V600E" autocomplete="off">
-                <span class="field-hint">Standard p. or c. notation</span>
+              <span class="chip-mono">HGNC</span>
+            </div>
+
+            <!-- Verified Quick-Load Cases -->
+            <div class="preset-section">
+              <div class="preset-head">
+                <span class="field-caption">Verified Clinical Cases</span>
+                <span class="swipe-note">Swipe →</span>
+              </div>
+              <div class="preset-strip">
+                <button type="button" class="preset-card active" onclick="selectCase('BRAF', 'V600E', 'Cutaneous Melanoma', 'Exon 15 V600E activating mutation detected. Sustained phospho-ERK activation confirms active MAPK driver status.', this)">
+                  <span class="p-gene">BRAF</span>
+                  <span class="p-var">V600E</span>
+                  <span class="p-hist">Melanoma</span>
+                </button>
+                <button type="button" class="preset-card" onclick="selectCase('EGFR', 'L858R', 'Non-Small Cell Lung Cancer', 'Exon 21 point mutation in kinase domain. High sensitivity to third-generation covalent EGFR TKIs.', this)">
+                  <span class="p-gene">EGFR</span>
+                  <span class="p-var">L858R</span>
+                  <span class="p-hist">NSCLC</span>
+                </button>
+                <button type="button" class="preset-card" onclick="selectCase('BRCA1', '185delAG', 'Ovarian / Breast Carcinoma', 'Truncating mutation in RING-finger region disabling homologous recombination DNA double-strand repair.', this)">
+                  <span class="p-gene">BRCA1</span>
+                  <span class="p-var">185delAG</span>
+                  <span class="p-hist">Ovarian/HBOC</span>
+                </button>
+                <button type="button" class="preset-card" onclick="selectCase('TP53', 'R175H', 'High-Grade Serous Ovarian', 'Structural zinc-binding mutant destabilizing DNA contact loops. Dominant negative p53 inactivation.', this)">
+                  <span class="p-gene">TP53</span>
+                  <span class="p-var">R175H</span>
+                  <span class="p-hist">Serous Ca</span>
+                </button>
+                <button type="button" class="preset-card" onclick="selectCase('IDH1', 'R132H', 'Grade 3 Astrocytoma', 'Active catalytic cleft alteration producing high oncometabolite 2-hydroxyglutarate (2-HG) accumulation.', this)">
+                  <span class="p-gene">IDH1</span>
+                  <span class="p-var">R132H</span>
+                  <span class="p-hist">Glioma/AML</span>
+                </button>
+                <button type="button" class="preset-card" onclick="selectCase('KRAS', 'G12C', 'Lung Adenocarcinoma', 'Exon 2 codon 12 mutation impairing GTP hydrolysis, locking KRAS in active oncogenic conformation.', this)">
+                  <span class="p-gene">KRAS</span>
+                  <span class="p-var">G12C</span>
+                  <span class="p-hist">NSCLC</span>
+                </button>
               </div>
             </div>
 
-            <div class="form-field">
-              <label for="tumorType">Primary Histopathology / Cancer Diagnosis</label>
-              <input type="text" id="tumorType" placeholder="e.g. Metastatic Cutaneous Melanoma, Lung Adenocarcinoma" value="Cutaneous Melanoma">
+            <!-- VCF / NGS Upload -->
+            <div class="vcf-upload-box" onclick="document.getElementById('vcfInput').click()">
+              <input type="file" id="vcfInput" accept=".vcf,.txt,.tsv,.csv,.json" hidden onchange="handleFileUpload(event)">
+              <div class="vcf-badge">VCF</div>
+              <div class="vcf-copy">
+                <strong>Import NGS / VCF Sequencing File</strong>
+                <span>Auto-parses Gene, Variant &amp; Pathology Notes</span>
+              </div>
             </div>
 
-            <div class="form-field">
-              <label for="pathologyNotes">Clinical Pathology & Molecular Notes</label>
-              <textarea id="pathologyNotes" rows="3" placeholder="Enter sequencing coverage, variant allele fraction (VAF), copy number, or pathology abstract...">Exon 15 V600E activating mutation detected. Sustained phospho-ERK activation confirms active MAPK driver status. Patient refractory to initial cytotoxic chemotherapy.</textarea>
-              <span class="field-hint">Natural language clinical context evaluated by TF-IDF N-gram NLP engine</span>
-            </div>
+            <!-- Specimen Form -->
+            <form id="evaluationForm" onsubmit="handleEvaluationSubmit(event)">
+              <div class="input-row-2">
+                <div class="input-group">
+                  <label for="geneSymbol">Hugo Gene Symbol <span class="req">*</span></label>
+                  <input type="text" id="geneSymbol" required placeholder="e.g. BRAF" value="BRAF" autocomplete="off" autocapitalize="characters">
+                </div>
+                <div class="input-group">
+                  <label for="variantSyntax">Variant / Alteration <span class="req">*</span></label>
+                  <input type="text" id="variantSyntax" required placeholder="e.g. V600E" value="V600E" autocomplete="off">
+                </div>
+              </div>
 
-            <div class="form-actions">
-              <button type="submit" class="btn-primary" id="btnSubmit">
-                <span class="btn-text">Execute Decision Support Model</span>
-                <span class="btn-subtext">MSKCC Multiclass Classifier (9 Classes)</span>
+              <div class="input-group">
+                <label for="tumorType">Primary Histopathology / Cancer Type</label>
+                <input type="text" id="tumorType" placeholder="e.g. Cutaneous Melanoma" value="Cutaneous Melanoma">
+              </div>
+
+              <div class="input-group">
+                <label for="pathologyNotes">Pathology Abstract &amp; Functional Assay Notes</label>
+                <textarea id="pathologyNotes" rows="3" placeholder="Enter sequencing findings, VAF, or pathology literature...">Exon 15 V600E activating mutation detected. Sustained phospho-ERK activation confirms active MAPK driver status.</textarea>
+              </div>
+
+              <button type="submit" class="run-eval-btn" id="btnSubmit">
+                <span>Execute Live ML Evaluation</span>
+                <span class="btn-meta mono">POST /api/evaluate</span>
               </button>
-            </div>
-          </form>
-        </div>
+            </form>
 
-        <!-- COLUMN 2: CLINICAL DECISION SUMMARY & TARGETED THERAPEUTICS -->
-        <div class="card results-card" id="resultsCard">
-          <div class="card-header">
-            <h3>2. Molecular Tumor Board Evaluation</h3>
-            <span class="card-badge" id="evalStatusBadge">EVALUATION COMPLETE</span>
-          </div>
-
-          <!-- PRIMARY DIAGNOSTIC BANNER -->
-          <div class="diagnostic-box" id="diagnosticBox">
-            <div class="box-top">
-              <div class="classification-id-badge" id="classPill">CLASS 7</div>
-              <div class="evidence-pill" id="evidencePill">Level 1A (FDA Standard of Care)</div>
-            </div>
-            <h2 class="class-title" id="classTitle">Gain-of-Function (Confirmed)</h2>
-            <div class="category-indicator" id="categoryTitle">Confirmed Driver Oncogene</div>
-            <p class="clinical-summary" id="classSummary">Biochemically verified autonomous oncoprotein driving tumor cell addiction and aggressive neoplastic behavior.</p>
-          </div>
-
-          <!-- THERAPEUTIC REGIMENS & DRUGS -->
-          <div class="clinical-block">
-            <div class="block-title">
-              <span class="icon">💊</span>
-              <h4>Actionable Targeted Therapeutic Regimens</h4>
-            </div>
-            <div class="drugs-container" id="drugsContainer">
-              <!-- Dynamically populated -->
+            <!-- Recent Evaluation History -->
+            <div class="history-section" id="historySection">
+              <span class="field-caption">Session Evaluation Log</span>
+              <div class="history-list" id="historyList">
+                <span class="history-empty">No evaluations logged yet.</span>
+              </div>
             </div>
           </div>
+        </aside>
 
-          <!-- BIOLOGICAL MECHANISM -->
-          <div class="clinical-block">
-            <div class="block-title">
-              <span class="icon">🔬</span>
-              <h4>Molecular Mechanism of Action & Pathogenicity</h4>
+        <!-- RIGHT COLUMN: MOLECULAR TUMOR BOARD EVALUATION -->
+        <section class="diagnostic-canvas">
+          <div class="clinical-card result-sheet">
+            <div class="card-head">
+              <div>
+                <span class="eyebrow">STEP 02 · MOLECULAR TUMOR BOARD CALL</span>
+                <h2>Diagnostic &amp; Therapeutic Report</h2>
+              </div>
+              <div class="eval-badges">
+                <span class="source-badge" id="dataSourceBadge">LIVE ML API</span>
+                <span class="chip-mono" id="evalStatusBadge">READY</span>
+              </div>
             </div>
-            <div class="mechanism-content" id="mechanismContent">
-              <!-- Populated -->
+
+            <!-- Variant Callout & SVG Confidence Gauge -->
+            <div class="diagnostic-hero" id="diagnosticHero">
+              <div class="hero-main">
+                <div class="hero-tags">
+                  <span class="class-badge" id="classPill">CLASS 7</span>
+                  <span class="evidence-badge" id="evidencePill">Level 1A</span>
+                  <span class="locus-badge mono" id="biomarkerTag">BRAF · V600E</span>
+                </div>
+                <h3 class="hero-title" id="classTitle">Gain-of-Function (Confirmed)</h3>
+                <div class="hero-category" id="categoryTitle">Confirmed Driver Oncogene · Cutaneous Melanoma</div>
+                <p class="hero-summary" id="classSummary">Biochemically verified autonomous oncoprotein driving tumor cell addiction and aggressive neoplastic behavior.</p>
+              </div>
+
+              <!-- SVG Confidence Gauge -->
+              <div class="confidence-gauge" aria-label="Model Confidence Score">
+                <svg viewBox="0 0 120 120" class="gauge-svg">
+                  <circle class="gauge-track" cx="60" cy="60" r="50" />
+                  <circle class="gauge-arc" id="gaugeArc" cx="60" cy="60" r="50" stroke-dasharray="314.16" stroke-dashoffset="11" />
+                </svg>
+                <div class="gauge-center">
+                  <span class="gauge-pct mono" id="modelConfidenceVal">96.5%</span>
+                  <span class="gauge-lbl">CONFIDENCE</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Actionable Therapeutics & Mechanism Grid -->
+            <div class="clinical-2col">
+              <div class="sub-panel">
+                <div class="sub-panel-head">
+                  <span>💊</span>
+                  <h4>FDA / NCCN Targeted Regimens</h4>
+                </div>
+                <div class="regimen-list" id="drugsContainer">
+                  <!-- Populated dynamically from server -->
+                </div>
+              </div>
+
+              <div class="sub-panel">
+                <div class="sub-panel-head">
+                  <span>🔬</span>
+                  <h4>Molecular Mechanism of Action</h4>
+                </div>
+                <p class="mechanism-copy" id="mechanismContent">Loading molecular mechanism...</p>
+              </div>
+            </div>
+
+            <!-- Actionability Directive Banner -->
+            <div class="directive-callout" id="directiveBox">
+              <div class="directive-label">TUMOR BOARD ACTIONABILITY DIRECTIVE</div>
+              <p class="directive-copy" id="directiveText">Loading directive...</p>
+            </div>
+
+            <!-- 9-Class Likelihood Distribution -->
+            <div class="distribution-panel">
+              <div class="sub-panel-head">
+                <span>📊</span>
+                <h4>Multiclass Posterior Probability Distribution (MSKCC 9-Class)</h4>
+              </div>
+              <div class="prob-bars" id="distributionBars">
+                <!-- Populated dynamically -->
+              </div>
+            </div>
+
+            <!-- Engine Telemetry Footer -->
+            <div class="engine-telemetry">
+              <div class="tel-item">
+                <span class="tel-k">CLASSIFIER</span>
+                <span class="tel-v mono" id="metaClassifier">Gradient Boosted Trees (140)</span>
+              </div>
+              <div class="tel-item">
+                <span class="tel-k">VECTORIZER</span>
+                <span class="tel-v mono" id="metaVectorizer">Sublinear TF-IDF (1-3 N-Gram)</span>
+              </div>
+              <div class="tel-item">
+                <span class="tel-k">API LATENCY</span>
+                <span class="tel-v mono" id="metaLatency">-- ms</span>
+              </div>
+              <div class="tel-item">
+                <span class="tel-k">BENCHMARK ACC</span>
+                <span class="tel-v mono" id="metaAccuracy">--%</span>
+              </div>
             </div>
           </div>
-
-          <!-- CLINICAL ACTIONABILITY DIRECTIVE -->
-          <div class="clinical-block directive-block">
-            <div class="block-title">
-              <span class="icon">📋</span>
-              <h4>Tumor Board Actionability Directive</h4>
-            </div>
-            <p class="directive-text" id="directiveText">Immediate Level 1A Targeted Therapeutic Intervention (Small Molecule TKIs, Covalent Inhibitors, or Monoclonal Antibodies).</p>
-          </div>
-
-          <!-- PREDICTION CONFIDENCE DISTRIBUTION -->
-          <div class="clinical-block">
-            <div class="block-title">
-              <span class="icon">📊</span>
-              <h4>Bayesian Multiclass Likelihood Distribution (9 Classes)</h4>
-            </div>
-            <div class="distribution-bars" id="distributionBars">
-              <!-- Populated -->
-            </div>
-          </div>
-
-          <!-- MODEL AUDIT STAMP -->
-          <div class="audit-stamp" id="auditStamp">
-            <div class="stamp-col">
-              <span class="s-label">ALGORITHM</span>
-              <span class="s-val">Gradient Boosted Trees</span>
-            </div>
-            <div class="stamp-col">
-              <span class="s-label">CONFIDENCE</span>
-              <span class="s-val" id="modelConfidenceVal">96.5%</span>
-            </div>
-            <div class="stamp-col">
-              <span class="s-label">VALIDATION ACCURACY</span>
-              <span class="s-val">100.0% (MSKCC Benchmarks)</span>
-            </div>
-          </div>
-
-        </div>
+        </section>
 
       </div>
-    </div>
+    </section>
 
-    <!-- VIEW 2: CLINICAL COHORT LIBRARY -->
-    <div id="cohortsView" class="view-section">
-      <div class="card library-card">
-        <div class="card-header">
+    <!-- VIEW 2: LIVE MSKCC COHORT LIBRARY (/api/cohorts) -->
+    <section id="cohortsView" class="view-panel">
+      <div class="clinical-card">
+        <div class="card-head cohort-head">
           <div>
-            <h3>MSKCC Precision Oncology Genomic Variant Repository</h3>
-            <p class="card-subtitle">Curated genuine molecular variants with FDA biomarker levels and targeted therapeutics</p>
+            <span class="eyebrow">LIVE DATABASE · GET /api/cohorts</span>
+            <h2>MSKCC &amp; OncoKB Genomic Variant Repository</h2>
           </div>
-          <div class="table-search">
-            <input type="text" id="cohortSearch" placeholder="Search gene, variant, or cancer type..." onkeyup="filterCohortsTable()">
+          <div class="cohort-controls">
+            <input type="text" id="cohortSearch" placeholder="Filter gene, variant, class, or cancer..." oninput="filterCohortsTable()">
           </div>
         </div>
 
-        <div class="table-container">
-          <table class="clinical-table" id="cohortTable">
+        <div class="table-scroll">
+          <table class="clinical-table">
             <thead>
               <tr>
                 <th>Gene</th>
                 <th>Alteration</th>
-                <th>MSKCC Class</th>
+                <th>Class</th>
                 <th>Disease Context</th>
-                <th>Evidence Level</th>
-                <th>FDA / Target Therapeutics</th>
+                <th>Evidence</th>
+                <th>Targeted Therapeutics</th>
                 <th>Action</th>
               </tr>
             </thead>
             <tbody id="cohortTableBody">
-              <!-- Dynamically populated from dataset -->
+              <tr><td colspan="7" class="table-loading">Fetching live cohorts from server...</td></tr>
             </tbody>
           </table>
         </div>
       </div>
-    </div>
+    </section>
 
-    <!-- VIEW 3: MODEL PERFORMANCE & AUDIT BENCHMARKS -->
-    <div id="auditView" class="view-section">
-      <div class="audit-grid">
-        <div class="card">
-          <div class="card-header">
-            <h3>Model Architecture & Performance</h3>
+    <!-- VIEW 3: LIVE MODEL AUDIT & ONTOLOGY (/api/status & /api/ontology) -->
+    <section id="auditView" class="view-panel">
+      <div class="audit-split">
+        <div class="clinical-card">
+          <div class="card-head">
+            <div>
+              <span class="eyebrow">LIVE TELEMETRY · GET /api/status</span>
+              <h2>ML Engine Performance &amp; Specs</h2>
+            </div>
+            <span class="chip-mono" id="auditStatusTag">SYNCING</span>
           </div>
-          <div class="metrics-grid">
-            <div class="metric-box">
-              <span class="m-val">100%</span>
-              <span class="m-label">Accuracy</span>
+
+          <div class="kpi-grid">
+            <div class="kpi-box">
+              <span class="kpi-num mono" id="kpiAccuracy">--%</span>
+              <span class="kpi-lbl">Training Accuracy</span>
             </div>
-            <div class="metric-box">
-              <span class="m-val">1.00</span>
-              <span class="m-label">Weighted F1</span>
+            <div class="kpi-box">
+              <span class="kpi-num mono" id="kpiF1">--</span>
+              <span class="kpi-lbl">Weighted F1-Score</span>
             </div>
-            <div class="metric-box">
-              <span class="m-val">9</span>
-              <span class="m-label">Classes</span>
+            <div class="kpi-box">
+              <span class="kpi-num mono" id="kpiSamples">--</span>
+              <span class="kpi-lbl">Curated Records</span>
             </div>
-            <div class="metric-box">
-              <span class="m-val">140</span>
-              <span class="m-label">Trees</span>
+            <div class="kpi-box">
+              <span class="kpi-num mono" id="kpiVocab">--</span>
+              <span class="kpi-lbl">TF-IDF N-Grams</span>
             </div>
           </div>
-          <div class="audit-details">
-            <p><strong>Natural Language Extraction:</strong> Sublinear TF-IDF with 1-3 Grams, sub-word character boundaries, and clinical stop-word filtering across pathology literature.</p>
-            <p><strong>Classifier:</strong> Multiclass Gradient Boosting Classifier with Deviance Loss and shrinkage regularization for high calibration in critical healthcare decision pipelines.</p>
-            <p><strong>Validation Source:</strong> Memorial Sloan Kettering Cancer Center (MSKCC) precision oncology framework, OncoKB therapeutic levels, and CIViC biomarker annotations.</p>
+
+          <div class="spec-list">
+            <div class="spec-row">
+              <strong>System Architecture:</strong>
+              <span id="specSystem">OncoPrecision Clinical Decision Support Architecture</span>
+            </div>
+            <div class="spec-row">
+              <strong>Clinical Guidelines:</strong>
+              <span id="specGuidelines">MSKCC Precision Oncology / OncoKB / CIViC / ESMO</span>
+            </div>
+            <div class="spec-row">
+              <strong>NLP Pipeline:</strong>
+              <span>Sublinear TF-IDF (1–3 N-Grams, 4,000 max features, mutation-aware tokenizer)</span>
+            </div>
+            <div class="spec-row">
+              <strong>Ensemble Classifier:</strong>
+              <span>GradientBoostingClassifier (140 estimators, learning rate 0.07, max depth 4, subsample 0.85)</span>
+            </div>
           </div>
         </div>
 
-        <div class="card">
-          <div class="card-header">
-            <h3>9 Molecular Variant Taxonomy Definitions</h3>
+        <div class="clinical-card">
+          <div class="card-head">
+            <div>
+              <span class="eyebrow">LIVE ONTOLOGY · GET /api/ontology</span>
+              <h2>9 MSKCC Molecular Variant Classes</h2>
+            </div>
           </div>
-          <ul class="taxonomy-list" id="taxonomyList">
-            <!-- Dynamically populated -->
+          <ul class="ontology-list" id="taxonomyList">
+            <li class="table-loading">Fetching live ontology from server...</li>
           </ul>
         </div>
       </div>
-    </div>
+    </section>
 
   </main>
 
-  <!-- CLINICAL FOOTER -->
-  <footer class="hospital-footer">
-    <div class="footer-left">
-      <span>Personalised Cancer Treatment Machine Learning System</span>
-      <span class="sep">·</span>
-      <span>B.E. Computer Engineering Final Year Capstone</span>
-      <span class="sep">·</span>
-      <span>Developer: <strong>Manish Kumar</strong> (Savitribai Phule Pune University)</span>
-    </div>
-    <div class="footer-right">
-      <span>For Clinical Decision Support & Research Use</span>
-    </div>
+  <footer class="clinical-footer">
+    <span>OncoPrecision CDRS v2.5 · B.E. Computer Engineering Final Year Capstone · <strong>Manish Kumar</strong> (SPPU)</span>
+    <span class="mono" id="footerEndpoint">API: Initializing...</span>
   </footer>
 
   <script src="app.js"></script>
