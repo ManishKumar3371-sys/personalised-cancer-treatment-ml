@@ -4,26 +4,32 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>OncoPrecision CDRS | Molecular Tumor Board Workstation</title>
+  <meta name="description" content="Personalised Cancer Treatment using ML on Genetic Data — MSKCC Precision Oncology Clinical Decision Support">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
+
+  <!-- TOAST NOTIFICATION CONTAINER -->
+  <div id="toastContainer" aria-live="polite" aria-atomic="true"></div>
+
   <!-- TOP CLINICAL TELEMETRY BAR -->
   <header class="clinical-topbar">
     <div class="topbar-brand">
       <div class="brand-emblem" aria-hidden="true">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-          <path d="M6 3v18M18 3v18M6 7h12M6 12h12M6 17h12"/>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/>
         </svg>
       </div>
       <div class="brand-copy">
         <div class="brand-title-row">
           <span class="brand-name">ONCOPRECISION</span>
           <span class="brand-tag">CDRS · MSKCC</span>
+          <span class="brand-version">v3.0</span>
         </div>
-        <div class="brand-subtitle">Molecular Tumor Board &amp; Genomic Decision Support</div>
+        <div class="brand-subtitle">Molecular Tumor Board &amp; Genomic Decision Support · ML-Powered</div>
       </div>
     </div>
 
@@ -37,13 +43,17 @@
         <span class="t-value mono">MSK-IMPACT 500</span>
       </div>
       <div class="telemetry-cell hide-mobile">
-        <span class="t-label">LOCAL TIME</span>
+        <span class="t-label">LOCAL TIME (UTC)</span>
         <span class="t-value mono" id="clockVal">--:--:--</span>
+      </div>
+      <div class="telemetry-cell hide-mobile">
+        <span class="t-label">LATENCY</span>
+        <span class="t-value mono" id="headerLatency">-- ms</span>
       </div>
       <div class="telemetry-cell">
         <span class="t-label">ML SERVER</span>
         <span class="server-pill connecting" id="serverStatusPill" title="Live FastAPI Backend Connection">
-          <span class="status-dot"></span>
+          <span class="status-dot pulse"></span>
           <span id="serverStatusText">CONNECTING...</span>
         </span>
       </div>
@@ -51,32 +61,43 @@
   </header>
 
   <!-- WORKSTATION NAVIGATION RAIL -->
-  <nav class="workstation-nav">
+  <nav class="workstation-nav" id="workstationNav">
     <div class="nav-tab-group" role="tablist">
-      <button class="ws-tab active" data-tab="evaluation" onclick="switchTab('evaluation')">
+      <button class="ws-tab active" data-tab="evaluation" onclick="switchTab('evaluation')" role="tab" aria-selected="true">
         <span class="ws-tab-num">01</span>
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 3H5a2 2 0 0 0-2 2v4m6-6h10a2 2 0 0 1 2 2v4M9 3v18m0 0h10a2 2 0 0 0 2-2V9M9 21H5a2 2 0 0 1-2-2V9m0 0h18"/></svg>
         <span>Variant Workbench</span>
       </button>
-      <button class="ws-tab" data-tab="cohorts" onclick="switchTab('cohorts')">
+      <button class="ws-tab" data-tab="cohorts" onclick="switchTab('cohorts')" role="tab" aria-selected="false">
         <span class="ws-tab-num">02</span>
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 7h16M4 12h16M4 17h7"/></svg>
         <span>MSKCC Cohort Library</span>
         <span class="ws-count mono" id="cohortCountBadge">--</span>
       </button>
-      <button class="ws-tab" data-tab="audit" onclick="switchTab('audit')">
+      <button class="ws-tab" data-tab="compare" onclick="switchTab('compare')" role="tab" aria-selected="false">
         <span class="ws-tab-num">03</span>
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M8 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h3m8-18h3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-3m-5-18v18"/></svg>
+        <span>Compare Variants</span>
+      </button>
+      <button class="ws-tab" data-tab="audit" onclick="switchTab('audit')" role="tab" aria-selected="false">
+        <span class="ws-tab-num">04</span>
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
         <span>Live Model Audit</span>
       </button>
     </div>
 
     <div class="nav-actions">
       <button class="action-btn" onclick="pingLiveServer(true)" title="Re-check Live ML Server">
-        <span>↻</span> <span class="action-label">Sync Server</span>
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M23 4v6h-6"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+        <span class="action-label">Sync Server</span>
       </button>
       <button class="action-btn action-btn-primary" onclick="downloadClinicalReport()">
-        <span>📄</span> <span class="action-label">Export Report</span>
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+        <span class="action-label">Export Report</span>
       </button>
       <button class="action-btn" onclick="resetForm()">
-        <span>✕</span> <span class="action-label">Clear</span>
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        <span class="action-label">Clear</span>
       </button>
     </div>
   </nav>
@@ -99,6 +120,33 @@
               <span class="chip-mono">HGNC</span>
             </div>
 
+            <!-- Patient Demographics -->
+            <div class="demographics-row">
+              <div class="demo-field">
+                <label>Age</label>
+                <input type="number" id="demoAge" placeholder="e.g. 58" min="1" max="120">
+              </div>
+              <div class="demo-field">
+                <label>Sex</label>
+                <select id="demoSex">
+                  <option value="">—</option>
+                  <option value="M">Male</option>
+                  <option value="F">Female</option>
+                  <option value="O">Other</option>
+                </select>
+              </div>
+              <div class="demo-field">
+                <label>Stage</label>
+                <select id="demoStage">
+                  <option value="">—</option>
+                  <option value="I">Stage I</option>
+                  <option value="II">Stage II</option>
+                  <option value="III">Stage III</option>
+                  <option value="IV">Stage IV</option>
+                </select>
+              </div>
+            </div>
+
             <!-- Verified Quick-Load Cases -->
             <div class="preset-section">
               <div class="preset-head">
@@ -106,32 +154,32 @@
                 <span class="swipe-note">Swipe →</span>
               </div>
               <div class="preset-strip">
-                <button type="button" class="preset-card active" onclick="selectCase('BRAF', 'V600E', 'Cutaneous Melanoma', 'Exon 15 V600E activating mutation detected. Sustained phospho-ERK activation confirms active MAPK driver status.', this)">
+                <button type="button" class="preset-card active" onclick="selectCase('BRAF','V600E','Cutaneous Melanoma','Exon 15 V600E activating mutation detected. Sustained phospho-ERK activation confirms active MAPK driver status.',this)">
                   <span class="p-gene">BRAF</span>
                   <span class="p-var">V600E</span>
                   <span class="p-hist">Melanoma</span>
                 </button>
-                <button type="button" class="preset-card" onclick="selectCase('EGFR', 'L858R', 'Non-Small Cell Lung Cancer', 'Exon 21 point mutation in kinase domain. High sensitivity to third-generation covalent EGFR TKIs.', this)">
+                <button type="button" class="preset-card" onclick="selectCase('EGFR','L858R','Non-Small Cell Lung Cancer','Exon 21 point mutation in kinase domain. High sensitivity to third-generation covalent EGFR TKIs.',this)">
                   <span class="p-gene">EGFR</span>
                   <span class="p-var">L858R</span>
                   <span class="p-hist">NSCLC</span>
                 </button>
-                <button type="button" class="preset-card" onclick="selectCase('BRCA1', '185delAG', 'Ovarian / Breast Carcinoma', 'Truncating mutation in RING-finger region disabling homologous recombination DNA double-strand repair.', this)">
+                <button type="button" class="preset-card" onclick="selectCase('BRCA1','185delAG','Ovarian / Breast Carcinoma','Truncating mutation in RING-finger region disabling homologous recombination DNA double-strand repair.',this)">
                   <span class="p-gene">BRCA1</span>
                   <span class="p-var">185delAG</span>
                   <span class="p-hist">Ovarian/HBOC</span>
                 </button>
-                <button type="button" class="preset-card" onclick="selectCase('TP53', 'R175H', 'High-Grade Serous Ovarian', 'Structural zinc-binding mutant destabilizing DNA contact loops. Dominant negative p53 inactivation.', this)">
+                <button type="button" class="preset-card" onclick="selectCase('TP53','R175H','High-Grade Serous Ovarian','Structural zinc-binding mutant destabilizing DNA contact loops. Dominant negative p53 inactivation.',this)">
                   <span class="p-gene">TP53</span>
                   <span class="p-var">R175H</span>
                   <span class="p-hist">Serous Ca</span>
                 </button>
-                <button type="button" class="preset-card" onclick="selectCase('IDH1', 'R132H', 'Grade 3 Astrocytoma', 'Active catalytic cleft alteration producing high oncometabolite 2-hydroxyglutarate (2-HG) accumulation.', this)">
+                <button type="button" class="preset-card" onclick="selectCase('IDH1','R132H','Grade 3 Astrocytoma','Active catalytic cleft alteration producing high oncometabolite 2-hydroxyglutarate (2-HG) accumulation.',this)">
                   <span class="p-gene">IDH1</span>
                   <span class="p-var">R132H</span>
                   <span class="p-hist">Glioma/AML</span>
                 </button>
-                <button type="button" class="preset-card" onclick="selectCase('KRAS', 'G12C', 'Lung Adenocarcinoma', 'Exon 2 codon 12 mutation impairing GTP hydrolysis, locking KRAS in active oncogenic conformation.', this)">
+                <button type="button" class="preset-card" onclick="selectCase('KRAS','G12C','Lung Adenocarcinoma','Exon 2 codon 12 mutation impairing GTP hydrolysis, locking KRAS in active oncogenic conformation.',this)">
                   <span class="p-gene">KRAS</span>
                   <span class="p-var">G12C</span>
                   <span class="p-hist">NSCLC</span>
@@ -140,12 +188,12 @@
             </div>
 
             <!-- VCF / NGS Upload -->
-            <div class="vcf-upload-box" onclick="document.getElementById('vcfInput').click()">
+            <div class="vcf-upload-box" id="vcfDropZone" onclick="document.getElementById('vcfInput').click()" ondragover="onDragOver(event)" ondragleave="onDragLeave(event)" ondrop="onDrop(event)">
               <input type="file" id="vcfInput" accept=".vcf,.txt,.tsv,.csv,.json" hidden onchange="handleFileUpload(event)">
               <div class="vcf-badge">VCF</div>
               <div class="vcf-copy">
                 <strong>Import NGS / VCF Sequencing File</strong>
-                <span>Auto-parses Gene, Variant &amp; Pathology Notes</span>
+                <span>Drag &amp; drop or click · Auto-parses Gene, Variant &amp; Notes</span>
               </div>
             </div>
 
@@ -154,7 +202,10 @@
               <div class="input-row-2">
                 <div class="input-group">
                   <label for="geneSymbol">Hugo Gene Symbol <span class="req">*</span></label>
-                  <input type="text" id="geneSymbol" required placeholder="e.g. BRAF" value="BRAF" autocomplete="off" autocapitalize="characters">
+                  <div class="input-with-badge">
+                    <input type="text" id="geneSymbol" required placeholder="e.g. BRAF" value="BRAF" autocomplete="off" autocapitalize="characters">
+                    <span class="gene-locus-tag mono" id="geneLocus">7q34</span>
+                  </div>
                 </div>
                 <div class="input-group">
                   <label for="variantSyntax">Variant / Alteration <span class="req">*</span></label>
@@ -168,13 +219,29 @@
               </div>
 
               <div class="input-group">
-                <label for="pathologyNotes">Pathology Abstract &amp; Functional Assay Notes</label>
-                <textarea id="pathologyNotes" rows="3" placeholder="Enter sequencing findings, VAF, or pathology literature...">Exon 15 V600E activating mutation detected. Sustained phospho-ERK activation confirms active MAPK driver status.</textarea>
+                <label for="pathologyNotes">
+                  Pathology Abstract &amp; Functional Assay Notes
+                  <span class="char-count" id="pathCharCount">0 chars</span>
+                </label>
+                <textarea id="pathologyNotes" rows="3" placeholder="Enter sequencing findings, VAF, or pathology literature..." oninput="updateCharCount()">Exon 15 V600E activating mutation detected. Sustained phospho-ERK activation confirms active MAPK driver status.</textarea>
+              </div>
+
+              <!-- Chromosome Locus Visualizer -->
+              <div class="chromosome-viz" id="chromosomeViz">
+                <div class="chrom-label mono" id="chromLabel">chr7q34 · BRAF</div>
+                <div class="chrom-bar">
+                  <div class="chrom-centromere"></div>
+                  <div class="chrom-locus-marker" id="chromMarker" style="left: 72%"></div>
+                </div>
+                <div class="chrom-arms"><span>p</span><span>q</span></div>
               </div>
 
               <button type="submit" class="run-eval-btn" id="btnSubmit">
-                <span>Execute Live ML Evaluation</span>
+                <span class="btn-text">Execute Live ML Evaluation</span>
                 <span class="btn-meta mono">POST /api/evaluate</span>
+                <span class="btn-spinner" id="btnSpinner" hidden>
+                  <svg class="spin-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>
+                </span>
               </button>
             </form>
 
@@ -206,13 +273,22 @@
             <div class="diagnostic-hero" id="diagnosticHero">
               <div class="hero-main">
                 <div class="hero-tags">
-                  <span class="class-badge" id="classPill">CLASS 7</span>
+                  <span class="class-badge" id="classPill" style="background:#0b2d39">CLASS 7</span>
                   <span class="evidence-badge" id="evidencePill">Level 1A</span>
                   <span class="locus-badge mono" id="biomarkerTag">BRAF · V600E</span>
                 </div>
                 <h3 class="hero-title" id="classTitle">Gain-of-Function (Confirmed)</h3>
                 <div class="hero-category" id="categoryTitle">Confirmed Driver Oncogene · Cutaneous Melanoma</div>
                 <p class="hero-summary" id="classSummary">Biochemically verified autonomous oncoprotein driving tumor cell addiction and aggressive neoplastic behavior.</p>
+
+                <!-- Expandable Pathology Text -->
+                <details class="path-expand" id="pathExpandSection">
+                  <summary class="path-expand-toggle">
+                    <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+                    View Submitted Pathology Text
+                  </summary>
+                  <div class="path-expand-body" id="pathExpandBody">—</div>
+                </details>
               </div>
 
               <!-- SVG Confidence Gauge -->
@@ -232,17 +308,15 @@
             <div class="clinical-2col">
               <div class="sub-panel">
                 <div class="sub-panel-head">
-                  <span>💊</span>
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
                   <h4>FDA / NCCN Targeted Regimens</h4>
                 </div>
-                <div class="regimen-list" id="drugsContainer">
-                  <!-- Populated dynamically from server -->
-                </div>
+                <div class="regimen-list" id="drugsContainer"></div>
               </div>
 
               <div class="sub-panel">
                 <div class="sub-panel-head">
-                  <span>🔬</span>
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
                   <h4>Molecular Mechanism of Action</h4>
                 </div>
                 <p class="mechanism-copy" id="mechanismContent">Loading molecular mechanism...</p>
@@ -258,12 +332,10 @@
             <!-- 9-Class Likelihood Distribution -->
             <div class="distribution-panel">
               <div class="sub-panel-head">
-                <span>📊</span>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="18" y="3" width="4" height="18"/><rect x="10" y="8" width="4" height="13"/><rect x="2" y="13" width="4" height="8"/></svg>
                 <h4>Multiclass Posterior Probability Distribution (MSKCC 9-Class)</h4>
               </div>
-              <div class="prob-bars" id="distributionBars">
-                <!-- Populated dynamically -->
-              </div>
+              <div class="prob-bars" id="distributionBars"></div>
             </div>
 
             <!-- Engine Telemetry Footer -->
@@ -304,6 +376,15 @@
           </div>
         </div>
 
+        <!-- Skeleton loader for cohorts -->
+        <div id="cohortSkeleton" class="skeleton-table" hidden>
+          <div class="skeleton-row" style="width:100%;height:38px;margin-bottom:6px"></div>
+          <div class="skeleton-row" style="width:100%;height:38px;margin-bottom:6px"></div>
+          <div class="skeleton-row" style="width:100%;height:38px;margin-bottom:6px"></div>
+          <div class="skeleton-row" style="width:95%;height:38px;margin-bottom:6px"></div>
+          <div class="skeleton-row" style="width:97%;height:38px"></div>
+        </div>
+
         <div class="table-scroll">
           <table class="clinical-table">
             <thead>
@@ -325,7 +406,80 @@
       </div>
     </section>
 
-    <!-- VIEW 3: LIVE MODEL AUDIT & ONTOLOGY (/api/status & /api/ontology) -->
+    <!-- VIEW 3: COMPARE VARIANTS -->
+    <section id="compareView" class="view-panel">
+      <div class="compare-grid">
+        <div class="clinical-card">
+          <div class="card-head">
+            <div>
+              <span class="eyebrow">COMPARE · VARIANT A</span>
+              <h2>Primary Variant</h2>
+            </div>
+            <span class="chip-mono">A</span>
+          </div>
+          <div class="compare-form-block">
+            <div class="input-row-2">
+              <div class="input-group">
+                <label>Gene Symbol</label>
+                <input type="text" id="cmpGeneA" placeholder="e.g. BRAF" value="BRAF" autocapitalize="characters">
+              </div>
+              <div class="input-group">
+                <label>Variant</label>
+                <input type="text" id="cmpVarA" placeholder="e.g. V600E" value="V600E">
+              </div>
+            </div>
+            <div class="input-group">
+              <label>Pathology Notes</label>
+              <textarea id="cmpNotesA" rows="2">Exon 15 V600E activating mutation. Active MAPK driver.</textarea>
+            </div>
+            <div class="compare-result" id="cmpResultA">
+              <span class="compare-placeholder">Hit "Compare" to run evaluation →</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="compare-vs-divider">
+          <div class="vs-line"></div>
+          <span class="vs-label">VS</span>
+          <div class="vs-line"></div>
+          <button class="run-compare-btn" onclick="runCompare()">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+            Compare Live
+          </button>
+        </div>
+
+        <div class="clinical-card">
+          <div class="card-head">
+            <div>
+              <span class="eyebrow">COMPARE · VARIANT B</span>
+              <h2>Reference Variant</h2>
+            </div>
+            <span class="chip-mono">B</span>
+          </div>
+          <div class="compare-form-block">
+            <div class="input-row-2">
+              <div class="input-group">
+                <label>Gene Symbol</label>
+                <input type="text" id="cmpGeneB" placeholder="e.g. BRCA1" value="BRCA1" autocapitalize="characters">
+              </div>
+              <div class="input-group">
+                <label>Variant</label>
+                <input type="text" id="cmpVarB" placeholder="e.g. 185delAG" value="185delAG">
+              </div>
+            </div>
+            <div class="input-group">
+              <label>Pathology Notes</label>
+              <textarea id="cmpNotesB" rows="2">Truncating frameshift in exon 2. HRD confirmed. PARP synthetic lethality.</textarea>
+            </div>
+            <div class="compare-result" id="cmpResultB">
+              <span class="compare-placeholder">Hit "Compare" to run evaluation →</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 4: LIVE MODEL AUDIT & ONTOLOGY (/api/status & /api/ontology) -->
     <section id="auditView" class="view-panel">
       <div class="audit-split">
         <div class="clinical-card">
@@ -337,7 +491,15 @@
             <span class="chip-mono" id="auditStatusTag">SYNCING</span>
           </div>
 
-          <div class="kpi-grid">
+          <!-- Skeleton for KPIs -->
+          <div id="kpiSkeleton" class="skeleton-kpi-row" hidden>
+            <div class="skeleton-row" style="height:68px;border-radius:6px"></div>
+            <div class="skeleton-row" style="height:68px;border-radius:6px"></div>
+            <div class="skeleton-row" style="height:68px;border-radius:6px"></div>
+            <div class="skeleton-row" style="height:68px;border-radius:6px"></div>
+          </div>
+
+          <div class="kpi-grid" id="kpiGrid">
             <div class="kpi-box">
               <span class="kpi-num mono" id="kpiAccuracy">--%</span>
               <span class="kpi-lbl">Training Accuracy</span>
@@ -373,6 +535,10 @@
               <strong>Ensemble Classifier:</strong>
               <span>GradientBoostingClassifier (140 estimators, learning rate 0.07, max depth 4, subsample 0.85)</span>
             </div>
+            <div class="spec-row">
+              <strong>Live Render Endpoint:</strong>
+              <span class="mono" id="auditEndpointDisplay">—</span>
+            </div>
           </div>
         </div>
 
@@ -393,9 +559,31 @@
   </main>
 
   <footer class="clinical-footer">
-    <span>OncoPrecision CDRS v2.5 · B.E. Computer Engineering Final Year Capstone · <strong>Manish Kumar</strong> (SPPU)</span>
+    <span>OncoPrecision CDRS v3.0 · B.E. Computer Engineering Final Year Capstone · <strong>Manish Kumar</strong> (SPPU) · 
+      <a href="https://github.com/ManishKumar3371-sys/personalised-cancer-treatment-ml" target="_blank" rel="noopener">GitHub ↗</a>
+    </span>
     <span class="mono" id="footerEndpoint">API: Initializing...</span>
   </footer>
+
+  <!-- MOBILE BOTTOM TAB BAR -->
+  <nav class="mobile-tab-bar" aria-label="Mobile Navigation">
+    <button class="mob-tab active" data-tab="evaluation" onclick="switchTab('evaluation')">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 3H5a2 2 0 0 0-2 2v4m6-6h10a2 2 0 0 1 2 2v4M9 3v18m0 0h10a2 2 0 0 0 2-2V9M9 21H5a2 2 0 0 1-2-2V9"/></svg>
+      <span>Workbench</span>
+    </button>
+    <button class="mob-tab" data-tab="cohorts" onclick="switchTab('cohorts')">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h7"/></svg>
+      <span>Cohorts</span>
+    </button>
+    <button class="mob-tab" data-tab="compare" onclick="switchTab('compare')">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h3m8-18h3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-3m-5-18v18"/></svg>
+      <span>Compare</span>
+    </button>
+    <button class="mob-tab" data-tab="audit" onclick="switchTab('audit')">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+      <span>Audit</span>
+    </button>
+  </nav>
 
   <script src="app.js"></script>
 </body>
